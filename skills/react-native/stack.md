@@ -91,6 +91,7 @@ Always pin exact versions in `package.json`:
 ⚠️ **Dùng `npx expo install` cho native modules** — tự chọn đúng version tương thích SDK. Không tự cài version bừa.
 
 ## SDK 58 — điểm cần lưu ý (stable 07/10/2026)
+- **New Architecture only** (bắt buộc từ SDK 55+): Old Architecture đã bị gỡ hẳn, flag `newArchEnabled` không còn tác dụng (luôn bật New Arch). Reanimated v4 + FlashList v4 **chỉ chạy New Arch**; iOS build precompiled (nhanh hẳn). Guideline: template **chỉ hỗ trợ New Arch** — bỏ mọi nhánh fallback Old Arch, đừng viết code điều kiện theo `newArchEnabled`.
 - **Strict TS API default**: type-check chặt hơn, sửa lỗi type ẩn trước khi nâng.
 - **Expo Router core rewrite**: data loaders, SSR, native tabs stable — ưu tiên native tabs thay custom tab bar.
 - **iOS 27 App Intents + Android widgets** native support.
