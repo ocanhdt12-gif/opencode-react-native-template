@@ -98,9 +98,25 @@ function cleanScalar(raw) {
   return v
 }
 
+// Chỉ section `## Config` chứa giá trị thật; các section sau của project-config.md là VÍ DỤ
+// copy-paste (createdb/dropdb…) — tuyệt đối không được chạy khi project chưa khai hook.
+function configSection(txt) {
+  const out = []
+  let inside = false
+  let found = false
+  for (const line of String(txt).split('\n')) {
+    if (line.startsWith('## ')) {
+      if (inside) break
+      if (line.trim() === '## Config') { inside = true; found = true; continue }
+    }
+    if (inside) out.push(line)
+  }
+  return found ? out.join('\n') : String(txt)
+}
+
 /** Parse 2 hook key từ markdown (hỗ trợ block scalar `|` / `>`). */
 function parseHookKeysFromMarkdown(txt) {
-  const lines = String(txt).split('\n')
+  const lines = configSection(txt).split('\n')
   const out = {}
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(/^([ \t]*)(worktree_setup_cmd|worktree_teardown_cmd)[ \t]*:[ \t]*(.*)$/)

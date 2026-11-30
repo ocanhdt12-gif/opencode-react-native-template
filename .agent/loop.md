@@ -46,7 +46,7 @@ Execute từng task theo ReAct cycle: Read → Plan → Act → Observe → Repe
       → nếu `.context/project-config.md` khai `worktree_setup_cmd`, script tự chạy hook đó
         (cwd = worktree, env WORKTREE_PATH / TASK_ID / WORKTREE_SLUG) để tạo DB riêng
         + ghi `.env.local` riêng. Hook fail → chỉ cảnh báo, KHÔNG chặn build.
-   b. spawn SONG SONG 1 builder/task (sessions_spawn, context="isolated"):
+   b. spawn SONG SONG 1 builder/task (tool `task` của opencode → subagent `builder`; gọi nhiều `task` trong CÙNG một lượt để chạy song song, mỗi subagent có context riêng):
       "cd <worktree>; chạy FULL loop cho <task file>; chỉ touch file trong scope;
        commit trong worktree; KHÔNG ghi progress.json; báo PASS/BLOCKED về."
       ngay TRƯỚC khi spawn, đánh dấu agent đang sống (display-only):
