@@ -69,6 +69,7 @@ Once the build is done, use **`/change`** for every change (new feature or bug f
 | `/change` ⭐ | Change something after the build (feature + bug) |
 | `/bug-check <area>` | Sweep an area read-only and list defects |
 | `/resume <type>/<slug>` | Continue an unfinished session |
+| `/dashboard` | Open Vibe Code Studio — read-only visual board of agents/tasks (`tools/vibe-studio/`) |
 
 > Smoke test for the empty template → `docs/smoke-tests/MAINTENANCE_TEMPLATE_SMOKE.md`.
 
@@ -158,7 +159,8 @@ project-template/
 │   │   ├── feature.md            ← /feature → Change Request workflow (→ agent change-request)
 │   │   ├── spec-init.md          ← /spec-init → reverse-engineer spec for an EXISTING project
 │   │   ├── spec-publish.md       ← /spec-publish → publish spec for the test template
-│   │   └── resume.md             ← /resume → continue from Run Journal (cross-session)
+│   │   ├── resume.md             ← /resume → continue from Run Journal (cross-session)
+│   │   └── dashboard.md          ← /dashboard → Vibe Code Studio (tools/vibe-studio/, read-only)
 │   └── plugins/loop-guard.ts     ← Doom-loop guard + usage() gate
 │
 ├── spec/                         ← Spec versioning + change requests

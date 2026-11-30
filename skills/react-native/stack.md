@@ -5,7 +5,7 @@
 | Category | Technology | Version |
 |----------|-----------|---------|
 | Language | TypeScript | 5.x (Strict TS API default từ SDK 58) |
-| Framework | React Native (via Expo) | SDK 58 (RN 0.88) |
+| Framework | React Native (via Expo) | SDK 58 (58.1.0 → RN 0.88.1, React 19.3.0) |
 | Runtime | Expo Go / Dev Client | Latest |
 | Bundler | Metro | Built-in (Rust transformer — bundle ~2x nhanh) |
 | Navigation | React Navigation | v7 / Expo Router native tabs (stable) |
@@ -81,10 +81,10 @@
 Always pin exact versions in `package.json`:
 ```json
 "dependencies": {
-  "expo": "58.0.14",        // ✅ exact — Expo SDK 58 stable
+  "expo": "58.1.0",         // ✅ exact — Expo SDK 58 stable
   "react": "19.3.0",       // ✅ exact — theo Expo SDK 58
-  "react-native": "0.88.0", // ✅ exact — theo Expo SDK 58
-  "expo-router": "58.0.23"  // ✅ exact — core rewrite: data loaders/SSR/native tabs stable
+  "react-native": "0.88.1", // ✅ exact — theo Expo SDK 58
+  "expo-router": "58.0.33"  // ✅ exact — core rewrite: data loaders/SSR/native tabs stable
 }
 ```
 
@@ -96,7 +96,7 @@ Always pin exact versions in `package.json`:
 - **Expo Router core rewrite**: data loaders, SSR, native tabs stable — ưu tiên native tabs thay custom tab bar.
 - **iOS 27 App Intents + Android widgets** native support.
 - **Metro Rust transformer** (bundle ~2x nhanh); AGP 9.
-- **EAS CLI v24** đổi scheme một số lệnh — cập nhật lại `.devops/templates/*` khi build thực tế.
+- **EAS CLI** (hiện 27.x; từ v24 đã đổi scheme một số lệnh) — cập nhật lại `.devops/templates/*` khi build thực tế.
 - ⚠️ Luôn `npx expo install` để chọn version native modules khớp SDK 58.
 
 ## RN 0.88 — điểm cần lưu ý (đi kèm SDK 58)

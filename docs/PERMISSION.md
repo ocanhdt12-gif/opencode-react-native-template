@@ -18,7 +18,7 @@
 
 1. `authenticate` — verify token, gắn `req.user` (401 nếu thiếu/sai).
 2. `authorize(role)` — check role (403 nếu thiếu quyền).
-3. `checkOwnership` — BOLA/IDOR: `:id` phải thuộc `req.user` (hoặc admin) — `skills/security/bola-idor.md`.
+3. `checkOwnership` — BOLA/IDOR: `:id` phải thuộc `req.user` (hoặc admin) — `skills/security/api-owasp.md` §1.
 4. `rateLimit` — login/resource-heavy endpoints.
 5. handler — validate input (schema) trước business logic.
 

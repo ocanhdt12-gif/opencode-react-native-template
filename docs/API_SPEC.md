@@ -21,7 +21,7 @@ Production:  https://<domain>/api
 
 ## Authentication
 
-`Authorization: Bearer <JWT>` — chi tiết hardening: `skills/security/jwt-security.md`.
+`Authorization: Bearer <JWT>` — chi tiết hardening: `skills/security/mobile-auth.md`.
 
 ## Response contract (bất biến)
 

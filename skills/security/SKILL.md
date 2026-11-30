@@ -10,9 +10,8 @@ Wrapper for security references in this folder. Read the relevant file instead o
 ## References
 
 - `semgrep-scan.md` — Semgrep security scan guidance.
-- `api-owasp.md` — OWASP API security checklist.
-- `jwt-security.md` — JWT hardening and token handling.
-- `bola-idor.md` — object-level authorization and IDOR/BOLA checks.
+- `api-owasp.md` — OWASP API security checklist (gồm §1 BOLA/IDOR — object-level authorization).
+- `mobile-auth.md` — mobile auth: secure token storage, refresh, session, OAuth2/OIDC.
 - `sharp-edges.md` — secrets, defaults, and configuration sharp edges.
 - `supply-chain-audit.md` — dependency and supply-chain audit guidance.
 - `codex-security.md` — OpenAI Codex Security CLI (AI-driven scan/fix, curated) — lớp bổ trợ cho semgrep/OWASP trên task nhạy cảm.

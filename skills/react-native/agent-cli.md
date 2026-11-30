@@ -1,6 +1,6 @@
 # @expo/agent-cli — Agent Harness cho Expo
 
-`@expo/agent-cli` **1.0.20** (hợp với Expo SDK 58) — CLI agent-native bọc quanh họ Expo CLI.
+`@expo/agent-cli` **1.0.36** (hợp với Expo SDK 58) — CLI agent-native bọc quanh họ Expo CLI.
 Nó chạy `expo`, `eas-cli`, `expo-doctor` như **subprocess**, không import internals → output
 **machine-readable** (`--json`) để agent đọc trực tiếp thay vì parse log người.
 

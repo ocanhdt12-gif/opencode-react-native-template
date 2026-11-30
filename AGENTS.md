@@ -51,6 +51,7 @@ Không rõ intent → hỏi 1 câu ngắn để phân loại, đừng đoán.
 | `/spec-init` | Project CŨ đã có code nhưng **chưa có spec** (legacy/thừa kế) | Reverse-engineer: scan code → dựng `SPECIFICATIONS.md` + `spec/` + `spec/test-scope/current.json` (risk `high`). Read-only, chạy 1 lần |
 | `/brainstorm` | **Chốt/sửa config dự án** sau `/spec-init` (vd branch, package manager, verify commands, DB, models, deploy). Chạy lại để update | Đọc spec/code + config hiện có → hỏi user theo nhóm → ghi `.context/project-config.md` + sync quyền verify command. `/brainstorm <nhóm>` chỉ sửa 1 nhóm. KHÔNG commit/push |
 | `/resume` | Mở session mới **làm tiếp** việc đang dở | Đọc Run Journal → reconcile đĩa → thực hiện `next`. **KHÔNG** classify/phase-plan lại (§ Session Handoff) |
+| `/dashboard` | Xem trực quan agent nào đang làm task nào | Mở Vibe Code Studio (`tools/vibe-studio/`) — trang **chỉ đọc** `.context/agents-live.json` + `progress.json`, không can thiệp loop |
 
 ---
 

@@ -13,7 +13,7 @@ description: "EAS Observe (Expo) — performance monitoring production cho Expo/
 - Chỉ chạy trong **development/production build** — **KHÔNG chạy trong Expo Go**.
 - Cần `eas` project (`extra.eas.projectId`) + đăng nhập EAS CLI.
 
-## Cài đặt (verified — SDK 57)
+## Cài đặt (SDK 58 — `expo-observe` ~58.1.0 theo `bundledNativeModules.json`)
 
 ```bash
 npm install -g eas-cli && eas whoami          # đăng nhập eas login nếu chưa
