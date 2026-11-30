@@ -226,6 +226,11 @@ npx tsc --noEmit
 # Lint
 npx expo lint
 
+# Dependency compatibility (SDK / New Architecture) — chặn lib sai version trước khi merge
+npx expo-doctor
+# Tuỳ chọn (experimental): kiểm lib có trong React Native Directory / hỗ trợ New Arch
+EXPO_DOCTOR_ENABLE_DIRECTORY_CHECK=true npx expo-doctor
+
 # Unit tests
 npx jest
 

@@ -32,7 +32,9 @@ Identifies dependencies at heightened risk of exploitation or takeover. Assesses
 npm audit --audit-level=high
 # → exit non-zero if high/critical vulns (blocks CI)
 
-npx expo-doctor   # check Expo dependency compatibility
+npx expo-doctor   # check Expo dependency compatibility — chạy trong CI (loop.md / devops.md)
+# Experimental: thêm kiểm React Native Directory (lib unmaintained / chưa hỗ trợ New Arch)
+EXPO_DOCTOR_ENABLE_DIRECTORY_CHECK=true npx expo-doctor
 
 # List direct deps + their popularity for review
 npm ls --depth=0

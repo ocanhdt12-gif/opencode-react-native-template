@@ -176,6 +176,9 @@ npx expo export --platform all
 # Typecheck
 npx tsc --noEmit
 
+# Dependency compatibility (gate CI — fail = lib không khớp SDK / New Architecture)
+npx expo-doctor
+
 # Tests
 npx jest
 

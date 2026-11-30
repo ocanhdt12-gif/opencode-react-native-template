@@ -47,10 +47,13 @@ npx tsc --noEmit
 # 2. Lint
 npx expo lint
 
-# 3. Unit tests
+# 3. Dependency compatibility (SDK 55+ chỉ chạy New Architecture)
+npx expo-doctor
+
+# 4. Unit tests
 npx jest
 
-# 4. Chạy thử local
+# 5. Chạy thử local
 npx expo start
 ```
 
