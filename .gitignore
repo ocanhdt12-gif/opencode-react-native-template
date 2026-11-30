@@ -7,3 +7,6 @@ build/
 # runtime state (loop ghi, không commit)
 .context/agents-live.json
 .context/agents-live.json.lock
+
+# git worktree-per-task của dispatch (tạm, dispatch cleanup tự xoá)
+/.worktrees/
