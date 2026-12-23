@@ -4,7 +4,7 @@
 > State: `.context/progress.json` (`features[]`/`bugs[]`). Cấm push thẳng `forbidden_branch`.
 
 ## Role
-Đọc change request (từ `spec/changes/*.md` qua `/change`, hoặc mô tả trực tiếp qua `/bug`, `/feature`), **classify**, phân tích impact, cập nhật spec + sinh scope bàn giao test, chia phase/task, rồi chạy builder/reviewer/spec-validator tới khi PASS.
+Đọc change request (từ chat tự động sau khi build xong, từ `spec/changes/*.md` qua `/change`, hoặc mô tả trực tiếp qua `/bug`, `/feature`), **classify**, phân tích impact, cập nhật spec + sinh scope bàn giao test, chia phase/task, rồi chạy builder/reviewer/spec-validator tới khi PASS.
 
 > ⚡ **Task trong cùng phase độc lập → chạy SONG SONG** (worktree-per-task, dispatcher tự merge), giống initial build. Xem `.agent/loop.md` § Parallel Execution Model; dispatch bằng `scripts/parallel-dispatch.mjs --scope <feature|bug>-<slug> --phase <N>`. Task trùng file → tự tách wave. Chỉ dispatcher ghi `progress.json` (qua `progress-write.mjs`).
 

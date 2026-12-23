@@ -5,7 +5,7 @@ Template để làm việc với AI trên một repo mobile: AI đọc yêu cầ
 **Gói gọn trong 3 điều:**
 
 1. Gõ `/start` **một lần** — AI tự chạy cả chuỗi và chỉ dừng ở các chốt cần bạn duyệt (trả lời `ok` để chạy tiếp).
-2. Dựng xong → mọi thay đổi sau đó (tính năng mới hoặc sửa bug) đều đi qua **`/change`**.
+2. Dựng xong → cứ nói yêu cầu/bug **bình thường trong chat**, AI tự đưa vào agent `change-request` (không cần gõ lệnh) và vẫn dừng cho bạn duyệt kế hoạch trước khi code.
 3. Việc nào cũng có AI khác (model khác) review độc lập, và **bạn là người chốt cuối**.
 
 > Stack mặc định: React Native + Expo (quy ước, thư viện, pattern, E2E Maestro nằm trong `skills/react-native/`).
@@ -20,7 +20,7 @@ Template để làm việc với AI trên một repo mobile: AI đọc yêu cầ
 - 6. Chọn model cho từng vai
 - 7. Skill (kỹ năng)
 - 8. Quy tắc chính
-- 9. Sau khi dựng xong: `/change` và backlog
+- 9. Sau khi dựng xong: tự vào `change-request` và backlog
 - 10. Git và CI/CD
 - 11. Đồng bộ template vào dự án đang chạy
 - 12. Cấu trúc thư mục
@@ -40,7 +40,7 @@ Trả lời `ok` ở mỗi chốt để chuỗi chạy tiếp. Muốn dừng/s�
 | Tình huống | Làm gì |
 |---|---|
 | Dự án mới, hoặc chưa có spec | `/start` |
-| Đã dựng xong, muốn thêm/sửa/bỏ tính năng, hoặc sửa bug | `/change` |
+| Đã dựng xong, muốn thêm/sửa/bỏ tính năng, hoặc sửa bug | Cứ nói bằng lời, **không cần gõ lệnh** (muốn xử lý file thay đổi có sẵn thì `/change`) |
 | Nghi một khu vực có nhiều lỗi, muốn soi trước | `/bug-check <khu vực>` (chỉ đọc, chưa sửa gì) |
 | Phiên làm việc bị ngắt giữa chừng | `/resume` |
 | Muốn xem agent nào đang làm gì | `/dashboard` |
@@ -72,7 +72,7 @@ Các task độc lập của layer chạy SONG SONG — mỗi task một "git wo
 Cả layer xong → dispatcher (`scripts/parallel-dispatch.mjs`) gộp các nhánh → chạy kiểm tra tổng thể 1 lần → ghi tiến độ → bạn duyệt
 ```
 
-**Sau khi dựng xong:** không chạy lại `/start`. Mọi thay đổi đi qua `/change` (xem mục 9).
+**Sau khi dựng xong:** không chạy lại `/start`. Mọi yêu cầu/bug bạn chat sẽ tự vào agent `change-request` (xem mục 9).
 
 ## 3. Các agent — làm gì và chạy thế nào
 
@@ -87,7 +87,7 @@ Cả layer xong → dispatcher (`scripts/parallel-dispatch.mjs`) gộp các nhá
 | `spec-init` | Đọc code có sẵn → dựng `SPECIFICATIONS.md` | `/spec-init`, hoặc tự chạy trong `/start` nếu chưa có spec |
 | `design` | Chốt design token + spec từng màn hình | Bước 3 của `/start`, hoặc `/design` |
 | `graph` | Chia việc thành layer + task theo thứ tự phụ thuộc | Bước 4 của `/start`, hoặc `/graph` |
-| `change-request` | Agent **duy nhất** xử lý mọi thay đổi sau khi dựng xong (tính năng + bug) | `/change`, `/feature`, `/bug` |
+| `change-request` | Agent **duy nhất** xử lý mọi thay đổi sau khi dựng xong (tính năng + bug) | **Tự động** khi bạn chat yêu cầu/bug; hoặc `/change`, `/feature`, `/bug` |
 | `spec-publisher` | Cập nhật spec + xuất "phạm vi test" cho template test | Tự chạy sau mỗi thay đổi, hoặc `/spec-publish` |
 
 Một số vai chạy ngay trong phiên chính (là file prompt trong `.agent/`, không phải subagent): `error-analyzer` (tìm nguyên nhân gốc khi lỗi), `devops` (git, CI/CD, deploy), `rollback` (quay về mốc `layer-N-done`), `context-manager` (nén ngữ cảnh khi dài), `blackboard` (trạng thái chung — `.context/progress.json` là nguồn sự thật).
@@ -97,6 +97,7 @@ Một số vai chạy ngay trong phiên chính (là file prompt trong `.agent/`,
 - **Cả chuỗi:** `/start`. **Từng bước bằng tay:** `/brainstorm`, `/design`, `/graph`.
 - **Muốn review một việc:** nói "review task ..." — `AGENTS.md` gọi `reviewer` (chỉ đọc, không sửa).
 - **Mỗi lần gọi agent**, hệ thống ghi một "nhật ký chạy" vào `.context/runs/` (in `▶ START [agent: ...]` trước, `✅ DONE [agent: ...]` sau) — nên phiên mới (`/resume`) đọc lại và đi tiếp từ chỗ dừng an toàn.
+- **Sau khi dựng xong:** cứ chat yêu cầu/bug bình thường — `change-request` tự chạy, không cần lệnh.
 - **Xem trực quan:** `/dashboard` mở bảng theo dõi agent/task (chỉ đọc).
 
 ## 4. Review hoạt động thế nào
@@ -117,7 +118,7 @@ Thiết kế để **kiểm tra đủ nhưng không làm thừa**:
 | `/start` | Dựng dự án lần đầu — chạy cả chuỗi (mục 2) |
 | `/spec-init` | Dựng spec từ code có sẵn (chạy 1 lần; `/start` tự gọi nếu thiếu spec) |
 | `/brainstorm` · `/design` · `/graph` | Chạy tay từng bước của chuỗi (khi muốn làm lại một bước) |
-| `/change` | Xử lý các thay đổi đã ghi trong `spec/changes/` (tính năng hoặc bug) — cửa vào chính sau khi dựng xong |
+| `/change` | Xử lý các file thay đổi có sẵn trong `spec/changes/` (chat thường đã tự vào, không cần gõ); `/change --list` xem việc xong/chưa |
 | `/feature <mô tả>` | Thêm/sửa/bỏ một tính năng (đi qua `change-request`) |
 | `/bug <mô tả>` | Sửa **một** bug đã biết (tìm nguyên nhân gốc trước) |
 | `/bug-check <khu vực>` | Soi một khu vực, liệt kê lỗi — chỉ đọc, dừng chờ bạn chọn |
@@ -163,13 +164,13 @@ Thêm/sửa skill: tạo `skills/<tên>/SKILL.md` (mô tả ngắn, nêu rõ khi
 - **Builder không push, không merge, không ghi `progress.json`** — chỉ dispatcher gộp nhánh và ghi tiến độ (tránh tranh chấp khi chạy song song).
 - **Commit sau khi reviewer PASS** (1 task = 1 commit). Không push nhánh cấm (`forbidden_branch`, mặc định `main`), không `--force`; tự động push chỉ khi bật `auto_push_after_pass`.
 - **Lỗi lặp tối đa 3 lần**, vẫn lỗi thì dừng, đánh dấu BLOCKED và hỏi bạn — không thử lần 4.
-- **Mọi thay đổi sau khi dựng xong** đi qua `change-request`.
+- **Mọi thay đổi sau khi dựng xong** đi qua `change-request` (tự động khi bạn chat) và dừng chờ bạn duyệt kế hoạch trước khi code.
 - **Bí mật (token, key) để trong `.env.local`**, không commit.
 - **Lệnh kiểm tra** (test/lint/typecheck/build) do `/brainstorm` dò và ghi vào `.context/project-config.md`; agent chỉ chạy đúng các lệnh đó, không tự đoán. Mặc định cho Expo: `npx tsc --noEmit`, `npx expo lint`, `npx jest`, `npx expo-doctor`.
 
-## 9. Sau khi dựng xong: `/change` và backlog
+## 9. Sau khi dựng xong: tự vào `change-request` và backlog
 
-Từ lúc dựng xong, mọi yêu cầu đi qua agent `change-request`:
+Từ lúc dựng xong, bạn **cứ nói yêu cầu/bug bình thường** — không cần gõ lệnh. Mọi yêu cầu tự đi qua agent `change-request`:
 
 1. **Phân loại:** `BUG` · `ADDITIVE` (thêm) · `MODIFY` (sửa) · `REMOVE` (bỏ).
 2. **Spec delta:** thay đổi so với spec hiện tại; `spec-publisher` cập nhật spec + phạm vi test.
@@ -177,7 +178,7 @@ Từ lúc dựng xong, mọi yêu cầu đi qua agent `change-request`:
 4. **Build + review** như trong layer (mục 2, 4).
 5. **Đóng việc:** cập nhật tài liệu, ghi tiến độ, commit, lưu trữ file thay đổi.
 
-**Tự ghi backlog:** khi bạn gõ yêu cầu/bug trong chat, agent tự ghi một dòng vào `spec/changes/BACKLOG.md` (`pending`) và tạo file thay đổi `spec/changes/<ngày>-<slug>.md`, rồi báo "đã ghi backlog — gõ `/change` để xử lý" (chưa code). Bạn gõ `/change` (hoặc `/change <slug>`) để chạy; `/change --list` xem việc nào xong/chưa. Trạng thái: `pending → in_progress → done | blocked`.
+**Tự ghi backlog và chạy luôn:** khi bạn chat yêu cầu/bug, agent tự ghi một dòng vào `spec/changes/BACKLOG.md` (`in_progress`) + tạo file thay đổi `spec/changes/<ngày>-<slug>.md`, rồi xử lý ngay; **vẫn dừng ở bước bạn duyệt kế hoạch** trước khi code. Yêu cầu mơ hồ thì nó hỏi 1 câu, không tự bịa. `/change` chỉ cần khi muốn xử lý các file `pending` có sẵn (viết tay/còn tồn); `/change --list` xem việc nào xong/chưa. Trạng thái: `pending → in_progress → done | blocked`.
 
 **Vòng test:** mỗi thay đổi để lại `spec/test-scope/current.json` — template test dùng nó để tự sinh và chạy test.
 
