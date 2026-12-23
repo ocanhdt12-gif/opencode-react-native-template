@@ -92,7 +92,7 @@ Execute từng task theo ReAct cycle: Read → Plan → Act → Observe → Repe
 > Mất/hỏng `agents-live.json` KHÔNG ảnh hưởng loop — dashboard tự fallback suy luận từ worktree.
 > Builder **vẫn KHÔNG** ghi `progress.json`; chỉ gọi `agent-live.mjs` (ghi 1 file riêng trong `.context/`).
 
-> Một task tại một thời điểm **chỉ trong 1 builder** (1 worktree). Song song xảy ra **giữa các builder** — không phải trong 1 builder. Builder commit trong worktree + review riêng, **không** tự ghi state/merge; dispatcher lo gom.
+> Một task tại một thời điểm **chỉ trong 1 builder** (1 worktree). Song song xảy ra **giữa các builder** — không phải trong 1 builder. Builder review riêng, Reviewer PASS mới commit trong worktree, **không** tự ghi state/merge; dispatcher lo gom.
 
 ---
 
