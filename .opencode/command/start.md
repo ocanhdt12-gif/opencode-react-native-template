@@ -51,7 +51,7 @@ Chạy **Project Start** — chuỗi khởi tạo **chạy liên tục** cho rep
      → PASS → gọi subagent `reviewer` (.opencode/agent/reviewer.md) review độc lập
      → FAIL → gọi `error-analyzer` → fix → retry (max 3)
    → DevOps (.agent/devops.md) lo git init/CI-CD/deploy ở layer 0 + sau mỗi layer
-   → hết layer/phase → `spec-validator` cross-check; hết phase → context-manager compact
+   → hết layer/phase → `spec-validator` cross-check **chỉ khi** layer có task STRICT / ≥5 task / layer cuối (`.agent/reviewer.md` §Phase Review; còn lại ghi `phase review: skipped`); hết phase → context-manager compact
    → hết LAYER CUỐI (initial build) → `spec-publisher` (.agent/spec-publish.md): sinh/cập nhật
      `spec/test-scope/current.json` (`trigger: initial-build`, scopeVersion +1) + `spec/CHANGELOG.md`
    → ⏸ checkpoint sau mỗi layer → layer 1 → … (Layer N+1 chỉ unlock khi Layer N PASS + user approve)

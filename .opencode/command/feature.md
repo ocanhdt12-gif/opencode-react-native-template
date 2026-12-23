@@ -25,14 +25,14 @@ Quy tắc bắt buộc:
    Task phải có `Classification / Risk`: change type, scope, expected review level, blast radius,
    doc impact, decision impact.
 6. Trình phase plan → chờ user duyệt mới code.
-7. Mỗi task: Builder code + test → Reviewer độc lập; hết phase → Spec Validator cross-check gap.
+7. Mỗi task: Builder code + test → Reviewer độc lập; hết phase → Spec Validator cross-check gap (chỉ khi Phase Review bắt buộc — `.agent/reviewer.md` §Phase Review).
    Nếu test/check fail, acceptance criteria chưa đạt, hoặc Reviewer/Spec Validator FAIL → **chưa xong**;
    quay lại Builder cập nhật trong cùng task cho tới khi PASS hoặc ghi `BLOCKED` với lý do thật.
 8. Mỗi task/phase bắt buộc có verification summary:
    - Acceptance criteria: PASS | FAIL | BLOCKED
    - Verify commands: `<configured command>` hoặc `skip, no app configured`
    - Reviewer verdict: PASS | FAIL
-   - Spec Validator verdict (khi hết phase): PASS | FAIL
+   - Spec Validator verdict (khi Phase Review bắt buộc): PASS | FAIL | skipped (<lý do>)
 9. **Không set task/feature/phase `done`** nếu verify/test/review/spec status là `FAIL`, `BLOCKED`, hoặc unknown.
 10. Retry / Escalation Policy:
    - Attempt 1 fail: áp dụng quy trình trong `.agent/error-analyzer.md` (phần không bị maintenance override), xác định lại root cause, fix tối thiểu.

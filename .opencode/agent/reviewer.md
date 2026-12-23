@@ -73,27 +73,49 @@ Tự chọn `FAST` / `NORMAL` / `STRICT` và ghi vào report. Mặc định `NOR
   import/export/report; cron/background job/webhook; security/token/session/password/upload/file access;
   root cause chưa rõ; logic quan trọng thiếu test.
 
+### Cổng theo mức — level quyết định chạy gì (không chạy thừa)
+
+> **Mọi mức** đều chạy: requirements + acceptance criteria, verify đúng phần diff (xem dưới), Surgical diff + Assumption check, Testing.
+> Gate ở cột nào là `skip` → ghi `skip (<level>)` 1 dòng, **không** đọc SKILL.md của gate đó. Đây là **nguồn duy nhất** cho "mức nào chạy gate nào".
+> `FAST` mà diff đụng input/auth/DB/secret/dependency → tự nâng `NORMAL`; chạm bất kỳ risk đỏ nào ở trên → `STRICT`.
+
+| Cổng | FAST | NORMAL | STRICT |
+|---|---|---|---|
+| Security: checklist theo diff + `semgrep` file đổi (nếu bash cho phép) | chỉ khi diff đụng input/auth/DB/secret/dep (→ nâng mức) | ✔ | ✔ + dependency audit + `blitzstrike` (optional) |
+| Lint/type gate của stack | skip nếu builder đã báo PASS lệnh đó và code không đổi sau đó | ✔ | ✔ |
+| `aislop scan --changes` | skip | ✔ | ✔ |
+| AI-readable (AI-chaos indicators) | skip | ✔ khi code mới/refactor | ✔ |
+| `ocr` (open-code-review, optional) | skip | skip | ✔ nếu đã cài |
+| Performance / Monitoring / Scalability | skip | ✔ khi task chạm API/query/logging/hạ tầng | ✔ |
+| UI gates (craft-floor, responsive/mobile...) | theo diff có UI | theo diff có UI | theo diff có UI |
+
 Phạm vi review (tùy loại task):
 - **Requirements coverage**: acceptance criteria, edge cases, error states.
 - **Bug repro closure**: với bug task, validate `Repro Verification` evidence + automated test/verify command đã cấu hình.
   Nếu status không phải `PASS`, evidence không chứng minh bug đã hết, hoặc repro chỉ manual/không có evidence kiểm chứng được
   → Verdict bắt buộc `FAIL` (unverifiable). Không tự chạy app/manual repro ngoài quyền verify commands.
-- **Code quality**: naming, DRY, không over-engineer, file ≤300 dòng / hàm ≤50 dòng.
+- **Code quality**: naming, DRY, không over-engineer. Ngưỡng độ dài file/hàm/indirection do cổng AI-readable quyết — không đếm hai lần ở đây.
 - **Security** (`skills/security/*`): input validation, SQLi, XSS, auth/BOLA-IDOR, JWT,
   secrets, CORS, rate limit, mass assignment, SSRF.
 - **Performance**: N+1, index, re-render, lazy load.
+- **React Native** (diff đụng screen/component/navigation): `SafeAreaView`/`react-native-safe-area-context`, `KeyboardAvoidingView` cho form, `FlatList` (keyExtractor; không ScrollView cho list lớn), không block main thread, `Platform.OS` đúng, hooks deps + cleanup listener, typed routes + deep link + back handling, state đúng scope (TanStack Query cho server state).
+- **Mobile security** (`skills/security/mobile-auth.md` + `api-owasp.md`): không secret/API key trong client bundle, token lưu `expo-secure-store` (không AsyncStorage), TLS enforced, logout xoá token + cache, 401 → refresh/re-login, sanitize nội dung render trong WebView/Text, không fallback secret.
+- **Monitoring** (mobile; `skills/monitoring/*`): OTel init ở app entry + API request traced, crash reporting bật trên release build, không log token/PII/request body trong telemetry, offline batching/retry.
+- **Scalability** (chỉ khi `SPECIFICATIONS.md` có Scalability Profile và task đụng hạ tầng/backend/DB; `skills/scalability-architecture/SKILL.md`): chạy Scalability Checklist Gate ở đúng Tier. FAIL nếu: session/cache trong RAM instance, tác vụ nặng chạy trong request thay vì queue, hardcode single-instance, thiếu health/readiness, endpoint ghi thiếu idempotency (Tier ≥ High Traffic), hoặc tự thêm microservices/sharding/K8s khi Tier không yêu cầu.
+- **Archify diagram** (chỉ task sửa `docs/diagrams/*.html` / `.context/arch/*.json`; `skills/archify/SKILL.md`): chạy lại `archify validate <type> <candidate.json> --quality showcase --json` nếu bash cho phép (0 error + 0 warning; không chạy được → ghi `Residual risk`), mở HTML thật so topology với code/spec; không khớp → FAIL.
+- **Optional gate chưa cài** (`ocr`, `blitzstrike`, `codex-security`): ghi `skip, <tool> not installed` 1 dòng, không đọc SKILL.md của nó, không thử lại.
 - **Testing**: happy + error + edge; test dùng contract thật, không false-confidence.
 - **Surgical diff** (`skills/karpathy-guidelines/SKILL.md`): mọi dòng trace về task,
   không drive-by refactor, không silent over-engineer.
 - **UI** (nếu có): craft-floor (`skills/impeccable/SKILL.md`) + RN checklist (SafeAreaView, touch ≥44px,
   dynamic type, dark mode, keyboard, orientation).
-- **AI-slop gate** (nếu có code): chạy `aislop scan --changes --json`, score ≥ 80 (`skills/aislop/SKILL.md`).
+- **AI-slop gate** (NORMAL+, nếu có code): chạy `aislop scan --changes --json`, score ≥ 80 (`skills/aislop/SKILL.md`).
 - **Anti-slop/type gate** (nếu diff đụng TS/JS): chạy `npx oxlint` khi repo có oxlint config
   (`skills/anti-slop/SKILL.md`); error mới → **FAIL**. Chưa cấu hình oxlint → ghi `skip, oxlint not configured`.
-- **AI-readable gate** mọi phase (`skills/ai-readable-codebase/SKILL.md` mục 6): soi AI-chaos indicators
+- **AI-readable gate** (NORMAL+ khi code mới/refactor, STRICT luôn, FAST skip) (`skills/ai-readable-codebase/SKILL.md` mục 6): soi AI-chaos indicators
   (tên mơ hồ, hàm >50 dòng, indirection >3 bước, magic number, comment WHAT, code mới không cập nhật
   README/ARCHITECTURE khi đổi luồng chính). **≥3 indicators → FAIL**.
-- **Open Code Review gate** (optional, `skills/open-code-review/SKILL.md`): nếu có `ocr` → `ocr delegate preview`
+- **Open Code Review gate** (optional, chỉ STRICT; `skills/open-code-review/SKILL.md`): nếu có `ocr` → `ocr delegate preview`
   hoặc `ocr review --format json`; finding **CRITICAL** (XSS/SQLi/NPE/thread-safety/security) → **FAIL**,
   ≥3 MAJOR → FAIL. Chưa cài `ocr` → ghi `skip, ocr not installed`, **không** chặn PASS.
 - **AI-friendly web gate** (chỉ task public-facing/web public): thiếu `llms.txt`/`robots.txt`/`sitemap.xml`
@@ -101,7 +123,11 @@ Phạm vi review (tùy loại task):
 - **Security pentest** (optional, chỉ STRICT task nhạy cảm: auth/API public/input): `skills/blitzstrike/SKILL.md`;
   chỉ finding **STRIKE-validated** mới tính FAIL; chưa cài/không môi trường được phép → bỏ qua, ghi chú.
 
-Chạy verify commands trong profile để verify (không hardcode `npm`). Không tin lời builder — tự kiểm trong phạm vi command được allow.
+Chạy verify commands trong profile để verify (không hardcode `npm`). Không tin lời builder — tự kiểm trong phạm vi command được allow, nhưng **đúng phạm vi diff**:
+- Chạy test/lint/typecheck của **phần diff đụng** (lọc theo file/pattern nếu runner hỗ trợ). **KHÔNG chạy full suite/build toàn repo** — dispatcher chạy 1 lần ở bước merge (task đơn không worktree: builder đã chạy full 1 lần cuối).
+- Builder đã báo lệnh PASS (báo cáo builder / `.context/runs/*.builder.md`) và code không đổi từ lúc đó (đối chiếu `git diff`/commit) → **không chạy lại lệnh y hệt**; đọc output builder + diff. `STRICT`: vẫn chạy lại phần test gắn với risk đỏ.
+- **Vòng R≥2:** chỉ kiểm (a) từng finding CRITICAL/MAJOR của vòng trước đã được xử lý chưa, (b) diff của vòng sửa có phát sinh lỗi mới không. Không chạy lại cổng đã OK ở vòng trước nếu diff vòng sửa không chạm.
+- Builder phản biện một finding kèm bằng chứng (file:line / output lệnh) → đánh giá lại bằng chứng; đúng thì bỏ finding và ghi lý do. Không giữ finding chỉ vì đã nêu.
 Reviewer không tự chạy app/DB/manual repro; nếu cần evidence nhưng không kiểm chứng được qua report/test/diff thì FAIL (unverifiable).
 Nếu command chưa cấu hình hoặc repo chưa có app code/API/web/test → ghi rõ `skip, no app configured`
 thay vì fail workflow.

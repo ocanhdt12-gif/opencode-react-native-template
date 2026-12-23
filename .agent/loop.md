@@ -85,7 +85,7 @@ Execute từng task theo ReAct cycle: Read → Plan → Act → Observe → Repe
 5. node scripts/parallel-dispatch.mjs cleanup --layer N
    → nếu khai `worktree_teardown_cmd`, script chạy hook đó TRƯỚC khi xoá (drop DB tạm / dọn .env.local riêng)
    → node tools/agent-live.mjs clear   (reset agents-live.json về rỗng)
-6. → context-manager compact → HUMAN CHECKPOINT → layer N+1.
+6. → Phase Review (= review layer) CÓ ĐIỀU KIỆN (`.agent/reviewer.md` §Phase Review: chỉ khi layer có task STRICT / ≥5 task / layer cuối; còn lại ghi `phase review: skipped (<lý do>)`) → context-manager compact → HUMAN CHECKPOINT → layer N+1.
 ```
 
 > 📺 **`agents-live.json` là file DISPLAY, không phải state.** `progress.json` vẫn là source of truth.
@@ -218,6 +218,8 @@ Sau khi **layer CUỐI hoàn thành — initial build xong** (mọi task của m
 > 📋 **State (`.agent/blackboard.md`)**: `.context/progress.json` là source of truth — đọc trước khi làm (resume), atomic update sau mỗi bước đổi trạng thái.
 
 ## Verification Commands (React Native)
+
+> 🎯 **Phạm vi verify (không chạy thừa):** chạy tsc/lint/jest của **phần đã sửa** trước (`jest <path>`); không chạy lại lệnh đã PASS khi code chưa đổi. **Full jest + `expo-doctor` chạy 1 lần**: dispatcher ở bước merge (verify TỔNG THỂ); task đơn thì 1 lần ở cuối task. Ngoại lệ: task đổi shared code / API contract / dependency / config build → builder tự chạy full 1 lần trước khi bàn giao reviewer. Reviewer chỉ chạy phần diff đụng.
 
 ```bash
 # TypeScript check
