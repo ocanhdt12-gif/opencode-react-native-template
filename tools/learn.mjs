@@ -26,6 +26,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { appendRows, findingRows, hasReport } from './metrics.mjs';
 
 export const CLASSES = [
   'missing-test', 'logic', 'api-contract', 'authz-tenant', 'data-migration',
@@ -379,6 +380,17 @@ function main() {
       }
       const changed = memory !== original;
       if (changed && !args.dryRun) atomicWrite(file, memory);
+      if (!args.dryRun) {
+        // số liệu: 1 dòng cho mỗi finding, 1 lần cho mỗi report (best-effort)
+        for (const { name, text } of reports) {
+          try {
+            if (!hasReport(repo, name)) {
+              const task = args.task || taskFromReportName(name);
+              appendRows(repo, findingRows(name, task, new Date().toISOString(), parsePatterns(text).findings));
+            }
+          } catch { /* không chặn learn */ }
+        }
+      }
       return { summary, changed };
     });
   } catch (e) {

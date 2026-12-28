@@ -221,7 +221,7 @@ docs/                 ← tài liệu dự án (BRD, thiết kế, API, ERD...) 
 .context/             ← trạng thái và cấu hình: project-config.md, progress.json, nhật ký chạy, báo cáo review
 .devops/              ← mẫu CI/CD và deploy
 scripts/              ← script phụ trợ (chia task song song, đồng bộ template, dò stack...)
-tools/                ← công cụ phụ (dashboard `vibe-studio`, ghi trạng thái agent/tiến độ, `learn.mjs` chép bài học từ review vào error-memory)
+tools/                ← công cụ phụ (dashboard `vibe-studio`, ghi trạng thái agent/tiến độ, `learn.mjs` chép bài học từ review vào error-memory, `metrics.mjs` ghi số liệu chạy)
 ```
 
 `docs/` chia tài liệu thành **chuẩn** (dùng để đối chiếu, xem `docs/INDEX.md`) và **lịch sử** (chỉ tham khảo). Đừng chép tay code/schema vào tài liệu chuẩn — dùng liên kết và `docs/generated/`.

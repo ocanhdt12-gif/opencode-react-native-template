@@ -19,6 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { recordLeaves } from './metrics.mjs';
 
 const ROLES = new Set([
   'builder', 'builder-strong', 'reviewer', 'merger', 'dispatcher', 'chat',
@@ -266,14 +267,19 @@ function main() {
         // không có trong file → vẫn ghi lại cho đồng bộ updatedAt (nhưng không tạo rác)
         if (before === 0 && !fs.existsSync(file)) return { agents, noop: true };
       }
-      return writeState(file, { agents });
+      const written = writeState(file, { agents });
+      recordLeaves(repo, st.agents, agents, 'done'); // số liệu: best-effort, không bao giờ ném
+      return written;
     });
     console.log(JSON.stringify({ ok: true, file, action: 'leave', agent, count: payload.agents.length, noop: !!payload.noop }));
     return 0;
   }
 
   if (cmd === 'clear') {
-    const payload = withLock(file, () => writeState(file, { agents: [] }));
+    const payload = withLock(file, () => {
+      recordLeaves(repo, readState(file).agents, [], 'cleared'); // số liệu: best-effort
+      return writeState(file, { agents: [] });
+    });
     console.log(JSON.stringify({ ok: true, file, action: 'clear', count: payload.agents.length }));
     return 0;
   }

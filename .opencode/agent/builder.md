@@ -61,6 +61,7 @@ Quy tắc bắt buộc:
   keyboard handling (KeyboardAvoidingView), xoay màn hình/orientation, không hardcode px cố định.
 - Chạy **đúng verify commands** trong profile trước khi báo xong. Không hardcode `npm`/`pnpm`/Prisma.
   Nếu project chưa cấu hình stack/app code → hỏi hoặc ghi `skip, no app configured`.
+  Bọc lệnh kiểm tra dài bằng `node tools/metrics.mjs time --task <id> --name <nhãn> -- <lệnh>` (in output và trả exit code y hệt) để ghi thời gian từng lệnh.
   **Phạm vi:** chạy test/lint/typecheck của phần đã sửa (lọc theo file/pattern nếu runner hỗ trợ); không chạy lại lệnh đã PASS khi code chưa đổi.
   Full suite + build toàn repo: dispatcher chạy 1 lần ở bước merge — trừ khi task đổi shared code/API contract/schema/config build thì tự chạy full 1 lần trước khi bàn giao reviewer.
 - **Việc ngoài task:** thấy việc đáng làm khác → liệt kê ở mục `Ngoài scope` cuối completion report, KHÔNG làm.
