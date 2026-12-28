@@ -198,10 +198,18 @@ Write the test first. Watch it fail. Write minimal code to pass.
 
 Reviewer chỉ đọc, **không** ghi `.context/error-memory.md` (chỉ được ghi `.context/review-reports/`). Nếu không có ai chuyển, file này luôn trống và builder lặp lại cùng loại lỗi ở task sau. Nên **dispatcher** làm:
 
-1. Report FAIL (hoặc PASS ở round ≥2): đọc mục `Patterns` trong report, thêm mỗi finding 1 entry vào `## Entries` của `.context/error-memory.md` (Task, Class, Error, Pattern, Prevention).
-2. Cùng `Class` + cùng nguyên nhân đã có entry → **không** thêm mới, tăng `Count` của entry đó.
-3. `Count ≥ 2` → thêm 1 dòng (≤ 1 câu) vào `## Standing Rules`. Giữ Standing Rules ≤ 15 dòng, gộp dòng trùng. Builder đọc và tự kiểm theo mục này trước mỗi lần bàn giao.
-4. Round 1 PASS → không ghi gì (tránh rác).
+Sau MỖI report của reviewer (FAIL, hoặc PASS ở round ≥2) chạy **một lệnh**, không tự sửa file bằng tay:
+
+```
+node tools/learn.mjs --report .context/review-reports/<report>.md
+```
+
+Lệnh đọc các dòng `Patterns` trong report rồi:
+1. thêm entry mới vào `## Entries` (Count 1), hoặc **tăng `Count`** nếu đã có entry cùng `class` + cùng `prevention`;
+2. `Count ≥ 2` (đổi bằng `--threshold N`) → thêm 1 dòng `- [class] prevention (×N)` vào mục `### Auto rules` trong `## Standing Rules`, tối đa 15 dòng (đầy thì báo `warnings`, gộp tay);
+3. **idempotent**: chạy lại cùng report không đếm lần hai; `--dry-run` để xem trước.
+
+Round 1 PASS → không chạy (report không có `Patterns`). Builder đọc Standing Rules và tự kiểm trước mỗi lần bàn giao.
 
 ## Context Compact Check (`.agent/context-manager.md`)
 
