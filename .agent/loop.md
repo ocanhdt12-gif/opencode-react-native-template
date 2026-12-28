@@ -194,6 +194,15 @@ Write the test first. Watch it fail. Write minimal code to pass.
 5. **Max 3 retries per task** — nếu vẫn FAIL → mark BLOCKED → notify human
 6. **Sau khi PASS (tests/typecheck/lint pass):** gọi subagent `reviewer` (`.opencode/agent/reviewer.md`) review độc lập → PASS mới commit/đóng task; FAIL → quay lại builder (max 2 vòng), gọi `error-analyzer` khi fail lặp.
 
+### Học từ review — dispatcher làm sau MỖI kết quả reviewer
+
+Reviewer chỉ đọc, **không** ghi `.context/error-memory.md` (chỉ được ghi `.context/review-reports/`). Nếu không có ai chuyển, file này luôn trống và builder lặp lại cùng loại lỗi ở task sau. Nên **dispatcher** làm:
+
+1. Report FAIL (hoặc PASS ở round ≥2): đọc mục `Patterns` trong report, thêm mỗi finding 1 entry vào `## Entries` của `.context/error-memory.md` (Task, Class, Error, Pattern, Prevention).
+2. Cùng `Class` + cùng nguyên nhân đã có entry → **không** thêm mới, tăng `Count` của entry đó.
+3. `Count ≥ 2` → thêm 1 dòng (≤ 1 câu) vào `## Standing Rules`. Giữ Standing Rules ≤ 15 dòng, gộp dòng trùng. Builder đọc và tự kiểm theo mục này trước mỗi lần bàn giao.
+4. Round 1 PASS → không ghi gì (tránh rác).
+
 ## Context Compact Check (`.agent/context-manager.md`)
 
 Sau mỗi task PASS (đọc `completedTasks`/`tasks` done từ `.context/progress.json`):

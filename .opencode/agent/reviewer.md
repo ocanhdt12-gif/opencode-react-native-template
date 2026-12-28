@@ -181,6 +181,7 @@ Trả về report:
 - Findings: issues phân loại **[CRITICAL] / [MAJOR] / [MINOR]**, mỗi issue: file:line + cách fix đề xuất
 - Verdict: ✅ PASS / ❌ FAIL
 - PASS chỉ khi không còn CRITICAL/MAJOR **và**, với bug task, original repro status là `PASS` có evidence kiểm chứng được.
+- **Patterns** (bắt buộc khi Verdict FAIL, và khi PASS ở round ≥2): mỗi finding CRITICAL/MAJOR 1 dòng `class: <missing-test | logic | api-contract | authz-tenant | data-migration | lint-format | docs-spec | scope | perf | other> | repeat: yes/no | prevention: <1 câu — builder cần làm gì trước khi nộp>`. `repeat: yes` khi cùng class + cùng nguyên nhân đã có trong `.context/error-memory.md` hoặc report task/vòng trước. Reviewer **không** ghi `error-memory.md` (không có quyền edit ngoài `review-reports/`); dispatcher chuyển các dòng này vào đó (`.agent/loop.md` §Học từ review).
 - Ghi report vào đúng tên: `.context/review-reports/<feature|bug>-<slug>-phase-<N>-task-<NN>-round-<R>-review.md`
   (phase-level: `<feature|bug>-<slug>-phase-<N>-round-<R>-review.md`). Luôn ghi rõ `round-<R>`; không gộp nhiều
   vòng vào một file; rerun cùng round sau khi bị cancel → **ghi đè**, không tạo file trùng.

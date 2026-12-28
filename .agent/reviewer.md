@@ -89,7 +89,7 @@ Review complete
     │
     └── HAS CRITICAL or ≥3 MAJOR → ❌ FAIL
           → Return feedback to builder (builder được phản biện finding sai kèm bằng chứng)
-          → Ghi vào error-memory.md
+          → Ghi mục `Patterns` trong report (reviewer không có quyền ghi error-memory; dispatcher chuyển vào `.context/error-memory.md`, xem `.agent/loop.md` §Học từ review)
           → Builder fixes → re-review round R+1 (chỉ kiểm finding cũ + diff vòng sửa)
 ```
 

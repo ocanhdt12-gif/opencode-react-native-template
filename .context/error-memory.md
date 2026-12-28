@@ -12,6 +12,8 @@ Log errors encountered during development to prevent repeating the same mistakes
 - **Error:** {Error message or description}
 - **Root Cause:** {Why it happened}
 - **Fix:** {How it was resolved}
+- **Class:** {missing-test | logic | api-contract | authz-tenant | data-migration | lint-format | docs-spec | scope | perf | other}
+- **Count:** {1 + số lần lỗi này lặp lại; Count ≥ 2 → thành Standing Rule}
 - **Pattern:** {General lesson — applies to future tasks}
 - **Prevention:** {How to avoid this in the future}
 ```

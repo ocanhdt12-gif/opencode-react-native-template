@@ -41,6 +41,7 @@ Trước khi làm bất cứ gì, đọc theo thứ tự:
    Chỉ áp dụng Prisma pattern nếu `db_tool: prisma`; chỉ dùng pnpm command nếu `package_manager: pnpm`.
 
 Quy tắc bắt buộc:
+- **Đọc `.context/error-memory.md` trước khi code** (mục *Standing Rules* và 5 entries gần nhất). Trước khi bàn giao, tự kiểm diff theo từng Standing Rule và ghi mỗi rule 1 dòng `OK` / `N/A` / `FIX` trong báo cáo builder. Mục đích: không nộp lại lỗi reviewer đã bắt ở task trước.
 - **Chỉ sửa trong scope task.** Không drive-by refactor, không "improve" code lân cận
   (`skills/karpathy-guidelines/references/surgical-changes.md`).
 - **Read-before-write:** trước khi sửa, đọc file hiện có + `git diff`; coi code trên đĩa là sự thật —
