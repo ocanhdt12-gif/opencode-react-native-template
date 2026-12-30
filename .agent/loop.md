@@ -74,6 +74,8 @@ Execute từng task theo ReAct cycle: Read → Plan → Act → Observe → Repe
    → gom mọi branch wt/layer-N__* về integration branch layer-N-integration.
    → CONFLICT → DỪNG: cho task đó chạy LẠI TUẦN TỰ trên integration branch, ghi error-memory.md.
 2. Verify TỔNG THỂ trên integration branch (typecheck/lint/test theo project-config) — từng task pass riêng KHÔNG đảm bảo ghép lại pass. FAIL → error-analyzer → fix → verify lại.
+   (kiểm tĩnh: tsc + lint + jest full + `npx expo-doctor` + `npx expo export --platform android` — bundle Metro bắt lỗi import/asset mà không compile native)
+2b. **Layer Build & Test Gate** (section ngay dưới): build native 1 lần → test cả layer → log bug → sửa hết → build lại 1 lần. Gate PASS mới sang bước 3.
 3. Update `.context/progress.json` 1 LẦN — DÙNG HELPER, đừng tự viết JSON tay:
      node tools/progress-write.mjs complete --task <layer-N/task-NN> \
           --review "STRICT PASS" --round <R> [--report <review-report path>]
@@ -93,6 +95,37 @@ Execute từng task theo ReAct cycle: Read → Plan → Act → Observe → Repe
 > Builder **vẫn KHÔNG** ghi `progress.json`; chỉ gọi `agent-live.mjs` (ghi 1 file riêng trong `.context/`).
 
 > Một task tại một thời điểm **chỉ trong 1 builder** (1 worktree). Song song xảy ra **giữa các builder** — không phải trong 1 builder. Builder review riêng, Reviewer PASS mới commit trong worktree, **không** tự ghi state/merge; dispatcher lo gom.
+
+---
+
+## Layer Build & Test Gate — build 1 lần mỗi layer, test cả layer trên 1 bản build
+
+> Build mobile nặng hơn web nhiều. **Builder/reviewer KHÔNG build native** — chỉ kiểm tĩnh (tsc, lint, jest phần đụng). Dispatcher chạy gate này ở merge step **2b**, sau khi verify tĩnh tổng thể PASS. Mỗi vòng (round) đúng **1 build**.
+
+```
+round 1    : build (1 lần) → test MỌI task của layer trên bản build đó → ghi bug vào log
+               0 bug ───────────────────────────────────────────────► gate PASS → merge step 3
+               có bug → sửa HẾT bug (chỉ kiểm tĩnh, KHÔNG build)
+round R+1  : build (1 lần) → test lại CHỖ BUG đã sửa → còn bug? lặp lại
+               (tối đa `max_fix_rounds` trong project-config, mặc định 3; quá → BLOCKED + báo user)
+```
+
+1. **Có cần build native không?** `git diff --name-only <nhánh gốc>...layer-N-integration` khớp `native_paths` (mặc định: `ios/`, `android/`, `app.json`, `app.config.*`, `eas.json`) hoặc diff thêm/đổi dependency có native code / Expo config plugin trong `package.json` → **build 1 lần** bằng `build_command` (dev client/debug, KHÔNG release/production). Không khớp và máy test đã có dev client → **không build**, chỉ reload JS (`npx expo start --dev-client`). Chưa có dev client (layer đầu) → build.
+   Bọc lệnh build: `node tools/metrics.mjs time --task layer-<N> --name layer-build -- <build_command>`.
+2. **Test cả layer trên bản build đó:** với MỌI task đã PASS của layer, lấy **Acceptance Criteria** trong task file và kiểm trên emulator/simulator — chạy `layer_test_command` (vd Maestro `.maestro/`, xem `skills/react-native/e2e-maestro.md`) nếu có, phần còn lại test tay theo AC. Ghi từng mục PASS/FAIL. **Đang test thì không sửa code, không build lại.** Không có device/môi trường → ghi `N/A` rõ lý do, không chặn PASS.
+3. **Ghi bug** mọi mục FAIL vào `.context/bugs/layer-<N>-round-<R>.md` (change hậu-build: `.context/bugs/<feature|bug>-<slug>-phase-<N>-round-<R>.md`). Test xong cả layer mới bắt đầu sửa.
+4. **0 bug** → gate PASS, ghi dòng `layer gate: round <R>, <n> bug đã sửa` vào checkpoint, sang merge step 3.
+5. **Có bug → vòng sửa:** giao builder (mode fix) toàn bộ bug `open` trong log. Mỗi bug theo luật task thường: test tái hiện (jest) fail trước → sửa → kiểm tĩnh phần đụng; builder cập nhật cột Trạng thái = `fixed` + file đã sửa. Gọi reviewer 1 lần cho cả diff sửa (task id `layer-<N>/gate-fix-<R>`; reviewer chỉ kiểm tĩnh). **Chưa build.** Sửa hết rồi mới quay lại bước 1 với round R+1 — đúng 1 build cho cả vòng sửa.
+6. **Round ≥2 test lại chỗ bug:** chỉ các mục đã ghi bug ở round trước. Riêng bug mà bản sửa đổi shared code / config build / native → dispatcher thêm các mục regression liên quan vào log và test luôn.
+7. Hết `max_fix_rounds` vẫn còn bug → `progress-write block` các task liên quan, dừng, báo user. Không build thêm.
+
+Format log bug:
+```
+# Layer <N> — round <R>
+build: <lệnh> · <thời gian> · commit <hash> | không build (reload JS)
+| ID | Task | Bước tái hiện | Mong đợi vs Thực tế | Mức (CRITICAL/MAJOR/MINOR) | Bằng chứng | Trạng thái (open/fixed) | File đã sửa |
+```
+Bug thuộc lớp lỗi lặp lại ở nhiều layer → ghi thêm `.context/error-memory.md` như bước "Học từ review".
 
 ---
 
@@ -130,7 +163,8 @@ Execute từng task theo ReAct cycle: Read → Plan → Act → Observe → Repe
 │  • Run typecheck (`npx tsc --noEmit`)│
 │  • Run tests (`npx jest`)            │
 │  • Run lint (`npx expo lint`)        │
-│  • Check app builds                  │
+│  • KHÔNG build native (xem Layer     │
+│    Build & Test Gate)                │
 └──────────────┬──────────────────────┘
                ▼
         ┌──────┴──────┐
@@ -269,10 +303,12 @@ EXPO_DOCTOR_ENABLE_DIRECTORY_CHECK=true npx expo-doctor
 # Unit tests
 npx jest
 
-# Run app (manual testing)
-npx expo start        # Expo Go
-npx expo run:ios      # iOS simulator
-npx expo run:android  # Android emulator
+# Bundle check (Metro, không compile native) — chạy ở merge verify, KHÔNG mỗi task
+npx expo export --platform android   # hoặc ios
+
+# Chạy app — CHỈ ở Layer Build & Test Gate (build native 1 lần/layer, dev client/debug, KHÔNG release)
+npx expo run:android  # hoặc run:ios, hoặc build_command trong project-config
+npx expo start --dev-client   # layer không đụng native: reload JS trên dev client đã cài, không build lại
 ```
 
 ## Success Criteria

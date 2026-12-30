@@ -37,6 +37,7 @@ Triage → Reproduce → Root cause → Task → Builder → Reviewer PASS
 ### 2.5 Builder → Reviewer
 - Gọi subagent `builder` (hoặc `builder-strong` — xem `.agent/workflows/state-commit.md` §7) implement + test.
 - Gọi subagent `reviewer` kiểm tra **độc lập** (không sửa source; chỉ ghi report scoped). FAIL → trả lại builder, **không** đóng bug.
+- Reviewer PASS → dispatcher chạy **Layer Build & Test Gate** (`.agent/loop.md`, phase = bug này): build 1 lần, verify repro trên bản build; còn lỗi → ghi log, sửa, build lại 1 lần (tối đa `max_fix_rounds`). Không build mỗi vòng review.
 - Regression: **phải có test tái hiện bug fail trước fix**, pass sau fix (test-first).
 - **Chỉ khi reviewer PASS** mới đi tiếp bước 2.7–2.9. FAIL → không update progress là "done", không commit/push.
 

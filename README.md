@@ -162,6 +162,7 @@ Thêm/sửa skill: tạo `skills/<tên>/SKILL.md` (mô tả ngắn, nêu rõ khi
 - **Chỉ sửa đúng phạm vi task.** Việc đáng làm khác thì ghi ở mục `Ngoài scope` cuối báo cáo, không tự làm.
 - **Reviewer và spec-validator chỉ đọc + ghi báo cáo**, không sửa code.
 - **Builder không push, không merge, không ghi `progress.json`** — chỉ dispatcher gộp nhánh và ghi tiến độ (tránh tranh chấp khi chạy song song).
+- **Build 1 lần mỗi layer.** Builder/reviewer chỉ kiểm tĩnh, không build native từng task. Hết layer dispatcher build 1 lần, test cả layer trên bản build đó, ghi bug vào `.context/bugs/`, sửa hết rồi build lại 1 lần và test lại chỗ bug (tối đa 3 vòng).
 - **Commit sau khi reviewer PASS** (1 task = 1 commit). Không push nhánh cấm (`forbidden_branch`, mặc định `main`), không `--force`; tự động push chỉ khi bật `auto_push_after_pass`.
 - **Lỗi lặp tối đa 3 lần**, vẫn lỗi thì dừng, đánh dấu BLOCKED và hỏi bạn — không thử lần 4.
 - **Mọi thay đổi sau khi dựng xong** đi qua `change-request` (tự động khi bạn chat) và dừng chờ bạn duyệt kế hoạch trước khi code.

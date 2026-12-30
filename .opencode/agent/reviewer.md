@@ -126,6 +126,7 @@ Phạm vi review (tùy loại task):
 
 Chạy verify commands trong profile để verify (không hardcode `npm`). Không tin lời builder — tự kiểm trong phạm vi command được allow, nhưng **đúng phạm vi diff**:
 - Chạy test/lint/typecheck của **phần diff đụng** (lọc theo file/pattern nếu runner hỗ trợ). **KHÔNG chạy full suite/build toàn repo** — dispatcher chạy 1 lần ở bước merge (task đơn không worktree: builder đã chạy full 1 lần cuối).
+- **KHÔNG build native** (`build_command`, `expo run:*`, `eas build`) dù lệnh có trong danh sách allow tự sinh: build chỉ chạy ở Layer Build & Test Gate (`.agent/loop.md`). Review diff sửa từ gate (task id `layer-<N>/gate-fix-<R>`) cũng chỉ kiểm tĩnh; không chạy Maestro trong review từng task.
 - Builder đã báo lệnh PASS (báo cáo builder / `.context/runs/*.builder.md`) và code không đổi từ lúc đó (đối chiếu `git diff`/commit) → **không chạy lại lệnh y hệt**; đọc output builder + diff. `STRICT`: vẫn chạy lại phần test gắn với risk đỏ.
 - **Vòng R≥2:** chỉ kiểm (a) từng finding CRITICAL/MAJOR của vòng trước đã được xử lý chưa, (b) phần builder báo đã sửa ở vòng này (danh sách `finding → file:line` trong báo cáo vòng sau) có phát sinh lỗi mới không. Không chạy lại cổng đã OK ở vòng trước nếu diff vòng sửa không chạm.
 - Builder phản biện một finding kèm bằng chứng (file:line / output lệnh) → đánh giá lại bằng chứng; đúng thì bỏ finding và ghi lý do. Không giữ finding chỉ vì đã nêu.

@@ -41,6 +41,7 @@ Classify → Spec delta → Spec Validator → Phase/Task → Human duyệt plan
 
 ### 3.6 Loop
 - Mỗi task: builder implement+test → reviewer độc lập. FAIL → trả lại builder (max 2 vòng).
+- **Build mobile:** không build từng task. Hết phase chạy **Layer Build & Test Gate** (`.agent/loop.md`, phase thay layer): build 1 lần → test cả phase → ghi bug `.context/bugs/<feature|bug>-<slug>-phase-<N>-round-<R>.md` → sửa hết → build lại 1 lần → test lại chỗ bug.
 - Test/check fail, acceptance criteria chưa đạt, hoặc behavior sau update chưa khớp spec delta → **chưa xong**;
   quay lại builder cập nhật trong cùng task. Không được báo done chỉ vì đã edit code.
 - Retry / Escalation Policy:

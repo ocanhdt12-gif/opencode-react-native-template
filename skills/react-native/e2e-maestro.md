@@ -38,8 +38,8 @@ appId: com.example.app
 
 ## Hook vào template
 
-- **Builder** viết E2E cho luồng quan trọng (auth, checkout, publish) → tạo flow trong `.maestro/` + chạy `maestro test .maestro/` trên emulator/simulator.
-- **Reviewer** task có E2E test → yêu cầu chạy Maestro flow liên quan; flow fail → FAIL (trừ khi lỗi môi trường, ghi rõ lý do).
+- **Builder** viết E2E cho luồng quan trọng (auth, checkout, publish) → tạo flow trong `.maestro/` ; **không chạy trong task** (không build native mỗi task).
+- **Dispatcher** chạy toàn bộ flow ở **Layer Build & Test Gate** (`.agent/loop.md`) trên đúng 1 bản build của layer; flow fail → ghi bug vào log gate (trừ khi lỗi môi trường, ghi rõ lý do). Round ≥2 chỉ chạy lại flow liên quan bug đã sửa. Reviewer không build/chạy Maestro khi review từng task.
 - Chưa có emulator/simulator/device trong môi trường review → ghi `N/A`, không chặn PASS.
 
 ## Lưu ý

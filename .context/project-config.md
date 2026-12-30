@@ -31,7 +31,10 @@ test_command: null
 install_command: null
 lint_command: null          # generic alias if web/api split does not apply
 typecheck_command: null     # generic alias if web/api split does not apply
-build_command: null
+build_command: null        # ⚠️ build native (dev client/debug, KHÔNG release) — CHỈ chạy ở Layer Build & Test Gate: 1 lần/layer/round, không mỗi task
+layer_test_command: null   # tuỳ chọn: test chạy trên bản build (vd `maestro test .maestro/`); null = test tay theo Acceptance Criteria
+native_paths: [ios/, android/, app.json, app.config.js, app.config.ts, eas.json]   # diff layer chạm các path này (hoặc thêm dependency có native code/Expo plugin) → build native; không chạm → reload JS trên dev client cũ
+max_fix_rounds: 3          # tối đa vòng sửa→build→test lại mỗi layer; quá → BLOCKED + báo user
 migration_command: null     # only used when db_tool != none and migration_required: true
 
 # ── Database ──

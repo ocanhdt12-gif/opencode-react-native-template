@@ -63,7 +63,7 @@ Mức `FAST`/`NORMAL`/`STRICT` quyết định gate nào chạy — xem bảng "
 | `skills/ai-readable-codebase/SKILL.md` | Reviewer NORMAL+ (code mới/refactor) + Builder khi viết mới | AI-chaos indicators **≥3 → FAIL**; code mới đổi luồng chính phải cập nhật `README.md`/`ARCHITECTURE.md` |
 | `skills/blitzstrike/SKILL.md` | Reviewer Phase 2 STRICT (optional) | pentest live trên môi trường được phép; chỉ finding **STRIKE-validated** mới tính FAIL; chưa cài/không môi trường → bỏ qua |
 | `skills/security/codex-security.md` | Reviewer, task nhạy cảm (auth/API/secrets, optional) | `npx @openai/codex-security scan <dir>` — CRITICAL **verified** → FAIL, ≥3 MAJOR → FAIL; chưa login/không network/không cài được → ghi `N/A` + lý do, không chặn PASS |
-| `skills/react-native/e2e-maestro.md` | Builder viết E2E + Reviewer task có flow UI | `maestro test .maestro/` trên emulator/simulator; flow fail → FAIL; không có device/môi trường → ghi `N/A`, không chặn PASS |
+| `skills/react-native/e2e-maestro.md` | Builder viết flow E2E (không chạy trong task); dispatcher chạy ở **Layer Build & Test Gate** | `maestro test .maestro/` trên bản build của layer; flow fail → ghi bug vào log gate; không có device/môi trường → ghi `N/A`, không chặn PASS |
 
 > Trong bảng trên, gate nào trỏ skill không tồn tại trong repo (vd `ai-friendly-web`, `m3e-canvas`
 > — web-only, không port sang mobile) → ghi `N/A, skill không có trong template mobile`.
@@ -237,6 +237,9 @@ Monorepo: filter theo package bị đụng bằng package manager đã cấu hì
 Nếu chưa cấu hình package manager/test command hoặc chưa có `apps/`, API/web/test → **skip, no app configured**,
 không fail workflow và không tự hardcode lệnh.
 
+### Layer Build & Test Gate (build 1 lần/layer)
+Build mobile nặng: **không build native mỗi task** (builder/reviewer chỉ kiểm tĩnh). Hết layer (phase với change hậu-build) dispatcher chạy gate ở `.agent/loop.md` ` Layer Build & Test Gate: build 1 lần → test mọi task của layer trên bản build đó → ghi bug `.context/bugs/…` → sửa hết → build lại 1 lần → test lại chỗ bug. Mỗi vòng đúng 1 build; tối đa `max_fix_rounds` (mặc định 3), quá thì BLOCKED + báo user.
+
 ### Reviewer level (risk-based)
 - Reviewer tự chọn `FAST` / `NORMAL` / `STRICT`; mặc định `NORMAL`.
 - `FAST` chỉ dùng khi scope rất hẹp, không shared/API/auth/tenant/schema, Builder đã test PASS.
@@ -280,6 +283,6 @@ không fail workflow và không tự hardcode lệnh.
 ## 8. Human checkpoints
 
 1. **Trước khi code** feature lớn → duyệt phase/task plan.
-2. **Hết mỗi phase/layer** → tóm tắt (task done, test, bảng `task | level | verdict | verify`, và dòng `phase review: <đã chạy | skipped (<lý do>)>`) → chờ user.
+2. **Hết mỗi phase/layer** → tóm tắt (task done, test, bảng `task | level | verdict | verify`, dòng `phase review: <đã chạy | skipped (<lý do>)>`, và dòng `layer gate: round <R>, <n> bug đã sửa | N/A (<lý do>)`) → chờ user.
 3. **Trước deploy** → chờ user approve production.
 4. **Khi bị block** (≥3 retry / không reproduce / nghi ngờ kiến trúc) → dừng, báo user.
